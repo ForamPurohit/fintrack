@@ -28,7 +28,7 @@ public sealed class NotificationConsumer(
     protected override Task HandleAsync(string routingKey, ReadOnlyMemory<byte> body, CancellationToken ct) =>
         ProcessAsync(routingKey, body, ct);
 
-    internal async Task ProcessAsync(string routingKey, ReadOnlyMemory<byte> body, CancellationToken ct)
+    internal async Task ProcessAsync(string routingKey, ReadOnlyMemory<byte> body, CancellationToken ct = default)
     {
         Guid messageId, tenantId;
         (string Subject, string Text, string Html) mail;
@@ -65,10 +65,6 @@ public sealed class NotificationConsumer(
         db.ProcessedMessages.Add(new ProcessedMessage { MessageId = messageId, Consumer = ConsumerName });
         await db.SaveChangesAsync(ct);
     }
-
-    /// <summary>Entry point for tests: runs the same logic as a delivered message, without RabbitMQ.</summary>
-    internal Task ProcessAsync(string routingKey, ReadOnlyMemory<byte> body, CancellationToken ct = default) =>
-        HandleAsync(routingKey, body, ct);
 
     private static T Deserialize<T>(ReadOnlyMemory<byte> body) =>
         JsonSerializer.Deserialize<T>(body.Span) ?? throw new InvalidOperationException("Empty message body.");

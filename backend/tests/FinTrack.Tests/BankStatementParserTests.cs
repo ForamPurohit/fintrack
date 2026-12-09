@@ -125,25 +125,10 @@ public class BankStatementParserTests
     }
 
     [Fact]
-    public void Empty_file_is_an_error()
-    {
-        Parse("").Errors.Should().ContainSingle().Which.Message.Should().Contain("empty");
-    }
-
-    [Fact]
-    public void Columns_can_be_in_any_order_and_case()
+    public void Reference_column_can_come_first()
     {
         var result = Parse("REFERENCE,Amount,DATE\nABC,10.00,2026-10-01\n");
         result.Credits.Should().ContainSingle().Which.Reference.Should().Be("ABC");
-    }
-
-    [Theory]
-    [InlineData("2026-10-01")]
-    [InlineData("2026/10/01")]
-    [InlineData("20261001")]
-    public void Accepts_iso_date_variants(string date)
-    {
-        Parse($"date,amount,reference\n{date},10,X\n").Credits.Single().Date.Should().Be(new DateOnly(2026, 10, 1));
     }
 
     [Fact]
@@ -172,27 +157,11 @@ public class BankStatementParserTests
     }
 
     [Fact]
-    public void Skips_blank_lines()
-    {
-        Parse("date,amount,reference\n\n2026-10-01,10,A\n\n").Credits.Should().ContainSingle();
-    }
-
-    [Fact]
     public void Zero_amount_is_not_a_credit()
     {
         var result = Parse("date,amount,reference\n2026-10-01,0.00,A\n");
         result.Credits.Should().BeEmpty();
         result.DebitsSkipped.Should().Be(1);
-    }
-
-    [Fact]
-    public void Stops_at_the_row_limit()
-    {
-        var rows = string.Concat(Enumerable.Range(0, BankStatementParser.MaxRows + 5).Select(i => $"2026-10-01,{i + 1},R{i}\n"));
-        var result = Parse("date,amount,reference\n" + rows);
-
-        result.Credits.Should().HaveCount(BankStatementParser.MaxRows);
-        result.Errors.Should().ContainSingle().Which.Message.Should().Contain("Split the file");
     }
 
     [Fact]

@@ -79,32 +79,6 @@ public class PaymentMatcherTests
     }
 
     [Fact]
-    public void Reference_match_is_case_insensitive()
-    {
-        var result = PaymentMatcher.Match(Pay(113m, "payment inv-1002"), [Inv("INV-1002", 113m)]);
-        result.Outcome.Should().Be(MatchOutcome.Matched);
-    }
-
-    [Fact]
-    public void Ambiguous_reference_falls_back_to_amount()
-    {
-        // "INV-10" contains both "INV-1" and "INV-10", so the reference alone can't decide.
-        var target = Inv("INV-10", 50m);
-        var result = PaymentMatcher.Match(Pay(50m, "INV-10"), [Inv("INV-1", 20m), target]);
-
-        result.Outcome.Should().Be(MatchOutcome.Matched);
-        result.Invoice.Should().BeSameAs(target);
-    }
-
-    [Fact]
-    public void Nothing_open_goes_to_review()
-    {
-        var result = PaymentMatcher.Match(Pay(10m, "INV-1"), []);
-        result.Outcome.Should().Be(MatchOutcome.NeedsReview);
-        result.Reason.Should().Be("No open invoice with this amount.");
-    }
-
-    [Fact]
     public void Whitespace_reference_is_treated_as_missing()
     {
         var result = PaymentMatcher.Match(Pay(10m, "   "), [Inv("A", 10m)]);

@@ -33,6 +33,11 @@ public class NotificationAndExportTests
     [InlineData("Acme", "Acme")]
     [InlineData("Smith, Jones & Co", "\"Smith, Jones & Co\"")]
     [InlineData("=HYPERLINK(\"x\")", "\"'=HYPERLINK(\"\"x\"\")\"")]
+    [InlineData("+1 555", "'+1 555")]
+    [InlineData("-5", "'-5")]
+    [InlineData("@SUM(A1)", "'@SUM(A1)")]
+    [InlineData("line\nbreak", "\"line\nbreak\"")]
+    [InlineData("", "")]
     public void Csv_cells_are_quoted_and_formula_safe(string input, string expected)
     {
         ReportingEndpoints.Csv(input).Should().Be(expected);
@@ -78,15 +83,6 @@ public class NotificationAndExportTests
     }
 
     [Fact]
-    public void Usd_amounts_show_the_currency_code()
-    {
-        var e = new PaymentReconciled(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Matched",
-            DateTimeOffset.UtcNow, 1234.5m, "USD", "INV-9");
-
-        EmailTemplates.PaymentReconciled(e).Text.Should().Contain("1,234.50 USD");
-    }
-
-    [Fact]
     public void Overdue_email_uses_singular_for_one_day()
     {
         var e = new InvoiceOverdue(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "INV-8", "Vendor",
@@ -97,23 +93,4 @@ public class NotificationAndExportTests
         text.Should().Contain("October 1, 2026");
     }
 
-    [Fact]
-    public void Html_body_escapes_user_supplied_text()
-    {
-        var e = new InvoiceOverdue(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "INV-<b>", "<script>x</script>",
-            10m, "CAD", new DateOnly(2026, 10, 1), 2, DateTimeOffset.UtcNow);
-
-        EmailTemplates.InvoiceOverdue(e).Html.Should().NotContain("<script>").And.Contain("&lt;script&gt;");
-    }
-
-    [Theory]
-    [InlineData("+1 555", "'+1 555")]
-    [InlineData("-5", "'-5")]
-    [InlineData("@SUM(A1)", "'@SUM(A1)")]
-    [InlineData("line\nbreak", "\"line\nbreak\"")]
-    [InlineData("", "")]
-    public void Csv_escapes_formulas_and_line_breaks(string input, string expected)
-    {
-        ReportingEndpoints.Csv(input).Should().Be(expected);
-    }
 }

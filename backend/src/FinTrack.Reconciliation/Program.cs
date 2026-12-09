@@ -19,7 +19,7 @@ builder.Services.AddOpenTelemetry()
     .ConfigureResource(r => r.AddService("fintrack-reconciliation"))
     .WithTracing(t => t
         .AddSource("FinTrack.Reconciliation")
-        .AddNpgsql()
+        .AddSource("Npgsql")   // Npgsql's built-in ActivitySource
         .AddOtlpExporter());
 
 builder.Build().Run();

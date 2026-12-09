@@ -16,7 +16,7 @@ builder.Services.AddOpenTelemetry()
     .ConfigureResource(r => r.AddService("fintrack-notifications"))
     .WithTracing(t => t
         .AddSource("FinTrack.Notifications")
-        .AddNpgsql()
+        .AddSource("Npgsql")   // Npgsql's built-in ActivitySource
         .AddOtlpExporter());
 
 builder.Build().Run();
