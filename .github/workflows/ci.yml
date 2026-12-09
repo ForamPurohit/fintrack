@@ -1,0 +1,36 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet restore FinTrack.sln
+      - run: dotnet build FinTrack.sln -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test tests/FinTrack.Tests -c Release --no-build --logger trx --collect:"XPlat Code Coverage"
+      - name: Integration tests (Testcontainers; Docker is available on GitHub-hosted runners)
+        run: dotnet test tests/FinTrack.IntegrationTests -c Release --no-build --logger trx --collect:"XPlat Code Coverage"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: backend/tests/**/TestResults/**
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - name: Unit tests
+        run: npm test -- --ci --coverage
+      - run: npx ng build --configuration production

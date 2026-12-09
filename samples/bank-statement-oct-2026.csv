@@ -1,0 +1,7 @@
+Date,Description,Amount,Reference,Currency
+2026-10-01,Online transfer received,565.00,EFT INV-1001,CAD
+2026-10-02,Pre-authorized debit,-1850.00,PAD LANDLORD,CAD
+2026-10-03,Interac e-Transfer,"1,130.00",ETRF Maple Dental INV-1002,CAD
+2026-10-04,Service charge,(4.95),MONTHLY FEE,CAD
+2026-10-06,Wire received,250.00,WIRE 88231,CAD
+2026-10-06,Wire received,250.00,WIRE 88231,CAD
