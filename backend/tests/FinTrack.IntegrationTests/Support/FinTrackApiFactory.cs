@@ -17,7 +17,9 @@ namespace FinTrack.IntegrationTests.Support;
 /// Boots the real API in memory against a throwaway PostgreSQL container.
 /// The outbox publisher is switched off so tests can assert on the outbox rows the API writes.
 /// </summary>
-public sealed class FinTrackApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+// Any type from the API assembly works as the entry-point marker. Program can't be used directly because the
+// worker services referenced by these tests also have a generated Program class.
+public sealed class FinTrackApiFactory : WebApplicationFactory<FinTrack.Api.Security.TenantResolutionMiddleware>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
 
@@ -36,8 +38,8 @@ public sealed class FinTrackApiFactory : WebApplicationFactory<Program>, IAsyncL
             var outbox = services.Single(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(OutboxPublisher));
             services.Remove(outbox);
 
-            services.AddAuthentication(TestAuthHandler.Scheme)
-                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.Scheme, _ => { });
+            services.AddAuthentication(TestAuthHandler.SchemeName)
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
         });
     }
 
