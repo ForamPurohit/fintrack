@@ -1,5 +1,5 @@
 # FinTrack: Multi-Tenant Expense & Payment Reconciliation
-
+![CI](https://github.com/ForamPurohit/fintrack/actions/workflows/ci.yml/badge.svg)
 FinTrack helps small and mid-sized Canadian businesses track invoices, calculate provincial sales tax, and automatically reconcile incoming payments against open invoices. Each business (tenant) sees only its own data.
 
 It is a portfolio project built to demonstrate event-driven microservices, multi-tenancy, and production-style security and observability on .NET 8, Angular, and PostgreSQL.
