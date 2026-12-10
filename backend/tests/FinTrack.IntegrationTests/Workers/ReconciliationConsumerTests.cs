@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FinTrack.Contracts;
 using FinTrack.Infrastructure.Domain;
 using FinTrack.Infrastructure.Messaging;
@@ -47,8 +48,12 @@ public class ReconciliationConsumerTests(WorkerFixture fx) : IDisposable
         (await db.Invoices.SingleAsync(i => i.Id == invoice.Id)).Status.Should().Be(InvoiceStatus.Paid);
 
         var outbox = await db.Outbox.Where(o => o.RoutingKey == RoutingKeys.PaymentReconciled).ToListAsync();
-        outbox.Should().ContainSingle(o => o.Payload.Contains(evt.PaymentId.ToString()))
-            .Which.Payload.Should().Contain("\"Outcome\":\"Matched\"").And.Contain("R-1001");
+        // Compare parsed values, not text: PostgreSQL jsonb normalises whitespace in stored JSON.
+        var reconciled = JsonSerializer.Deserialize<PaymentReconciled>(
+            outbox.Single(o => o.Payload.Contains(evt.PaymentId.ToString())).Payload)!;
+        reconciled.Outcome.Should().Be("Matched");
+        reconciled.InvoiceNumber.Should().Be("R-1001");
+        reconciled.InvoiceId.Should().Be(invoice.Id);
         (await db.AuditEntries.AnyAsync(a => a.Actor == "system:reconciliation" && a.Action == "payment.matched")).Should().BeTrue();
     }
 

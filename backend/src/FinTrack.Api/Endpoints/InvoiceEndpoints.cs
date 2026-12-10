@@ -80,7 +80,7 @@ public static class InvoiceEndpoints
             return Results.Ok(InvoiceDto.From(inv));
         }).RequireAuthorization(Policies.CanApprove);
 
-        return g;
+        return api;   // return the parent group so the next Map* call registers under /api, not under this group
     }
 
     internal static string Actor(this ClaimsPrincipal user) =>

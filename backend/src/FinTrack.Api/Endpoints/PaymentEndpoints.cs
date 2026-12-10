@@ -71,6 +71,6 @@ public static class PaymentEndpoints
             return Results.Ok(PaymentDto.From(payment));
         }).RequireAuthorization(Policies.CanApprove);
 
-        return g;
+        return api;   // return the parent group so the next Map* call registers under /api, not under this group
     }
 }
