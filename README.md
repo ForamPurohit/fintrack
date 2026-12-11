@@ -1,8 +1,26 @@
 # FinTrack: Multi-Tenant Expense & Payment Reconciliation
+
 ![CI](https://github.com/ForamPurohit/fintrack/actions/workflows/ci.yml/badge.svg)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
+![Angular 17](https://img.shields.io/badge/Angular-17-DD0031)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3.13-FF6600)
+
 FinTrack helps small and mid-sized Canadian businesses track invoices, calculate provincial sales tax, and automatically reconcile incoming payments against open invoices. Each business (tenant) sees only its own data.
 
 It is a portfolio project built to demonstrate event-driven microservices, multi-tenancy, and production-style security and observability on .NET 8, Angular, and PostgreSQL.
+
+![FinTrack dashboard](docs/dashboard.png)
+
+## Screenshots
+
+| Invoice with live Canadian tax preview | Bank statement import |
+|---|---|
+| ![New invoice form showing HST calculated as the user types](docs/invoice-tax.png) | ![Import result: payments imported, withdrawals skipped](docs/statement-import.png) |
+| **Payment review queue** | **Activity log** |
+| ![A payment that could not be matched automatically, with a dropdown to match it by hand](docs/review-queue.png) | ![Audit trail of every change in the organization](docs/activity-log.png) |
+| **Email notification (MailHog)** | **RabbitMQ queues** |
+| ![Payment matched email sent by the Notifications service](docs/email.png) | ![RabbitMQ management view of the service queues and dead-letter queues](docs/rabbitmq-queues.png) |
 
 ## Architecture
 
